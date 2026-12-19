@@ -132,6 +132,24 @@
         </div>
       </details>
 
+      <details class="card" id="tokenPanel">
+        <summary><span><span class="sectionLabel">API TOKENS</span><strong>APIの鍵</strong></span><span id="tokenBadge" class="pill">0件</span></summary>
+        <div class="detailsBody">
+          <p class="meta">機器と操作を絞った、取り消せる鍵です。ControlDeckなど別の機械や自動化から <code>Authorization: Bearer 鍵</code> で使います。強制終了（forceOff）は鍵では許可できません。鍵の値は作成直後に1度だけ表示され、HomeHubには保存されません。</p>
+          <label>名前 <input id="tokenName" type="text" maxlength="60" placeholder="例: controldeck" /></label>
+          <fieldset><legend>機器</legend><div id="tokenDevices" class="detailsBody"></div></fieldset>
+          <fieldset><legend>操作</legend><div id="tokenActions" class="detailsBody"></div></fieldset>
+          <div class="actions"><button id="tokenCreate">鍵を作る</button></div>
+          <p id="tokenMessage" class="meta"></p>
+          <div id="tokenReveal" class="hidden">
+            <p class="meta">この鍵は今だけ表示されます。控えてから閉じてください。</p>
+            <pre id="tokenValue"></pre>
+            <div class="actions"><button id="tokenCopy" class="secondary">コピー</button><button id="tokenHide" class="secondary">閉じる</button></div>
+          </div>
+          <div id="tokenList" class="grid empty">鍵はありません。</div>
+        </div>
+      </details>
+
       <details class="card"><summary><span><span class="sectionLabel">ADVANCED</span><strong>詳細設定</strong></span></summary><div class="detailsBody">
         <label>HCIアダプター番号 <input id="hciDeviceId" type="number" min="0" /></label>
         <label>BLEスキャン時間(ms) <input id="scanTimeoutMs" type="number" min="3000" max="60000" /></label>
@@ -148,5 +166,6 @@
   <script type="module" src="/app.js"></script>
   <script type="module" src="/update.js"></script>
   <script type="module" src="/m5go.js"></script>
+  <script type="module" src="/tokens.js"></script>
 </body>
 </html>

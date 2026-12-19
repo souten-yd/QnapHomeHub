@@ -17,6 +17,7 @@ jobs:
       - run: node --check server/public/control.js
       - run: node --check server/public/update.js
       - run: node --check server/public/m5go.js
+      - run: node --check server/public/tokens.js
       - run: node --check updater/app.mjs
       - run: node --check updater/radio-control.mjs
       - run: node --check updater/updater-handover.mjs
