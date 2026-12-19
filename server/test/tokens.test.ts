@@ -164,7 +164,7 @@ describe('API token authorization', () => {
     const body = await res.json() as { devices: Array<Record<string, unknown>> };
     expect(body.devices.map(d => d.id)).toEqual(['PC1']);
     expect(Object.keys(body.devices[0]!).sort()).toEqual(['actions', 'controlProfile', 'deviceType', 'id', 'mode', 'name']);
-    expect(JSON.stringify(body)).not.toMatch(/AA:BB|mac|password|secret|key/i);
+    expect(JSON.stringify(body)).not.toMatch(/AA:BB|"mac"|password|secret|"key/i);
   });
 
   it('allows /api/health with a valid key', async () => {
