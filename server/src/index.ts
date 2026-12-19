@@ -10,6 +10,7 @@ import { uniqueDeviceName } from './device-names.js';
 import { diagnostics } from './diagnostics.js';
 import { SwitchBotManager } from './switchbot-manager.js';
 import { RadioClientManager } from './radio-client.js';
+import { FailureLimiter, TokenStore, createTokenAdminRouter, createTokenGate } from './tokens.js';
 import type { RegisteredDevice } from './types.js';
 
 type DeviceAction = 'press' | 'on' | 'off' | 'status' | 'power' | 'forceOff';
@@ -22,7 +23,9 @@ const updaterUrl = process.env.HOMEHUB_UPDATER_URL ?? 'http://127.0.0.1:8788';
 const store = new ConfigStore(dataDir);
 const debug = new DebugEventStore();
 const diskSampler = new DiskSampler();
+const tokenStore = new TokenStore(dataDir);
 await store.load();
+await tokenStore.load();
 
 const [adminUsernameRaw, adminPassword, switchbotToken, switchbotSecret, internalToken, botPasswordsRaw] = await Promise.all([
   readSecret('HOMEHUB_ADMIN_USERNAME'),
@@ -115,7 +118,7 @@ async function updaterRequest(endpoint: string, init: RequestInit = {}): Promise
 async function runDeviceCommand(
   id: string,
   action: DeviceAction,
-  source: 'web' | 'matterbridge',
+  source: 'web' | 'matterbridge' | 'token',
 ): Promise<unknown> {
   const registered = store.get().devices.find(device => device.id === id);
   const forceHoldSeconds = normalizedForceHoldSeconds(registered?.forceHoldSeconds, 10);
@@ -188,7 +191,21 @@ app.post('/api/internal/devices/:id/:action', internalAuth, async (req, res) => 
   } catch (error) { res.status(500).json({ error: (error as Error).message }); }
 });
 
+// Scoped API tokens (Authorization: Bearer hh_...). Requests without that header fall through to
+// the cookie middleware unchanged; requests with it never reach cookie-protected routes.
+const tokenAudit = (level: 'info' | 'warn' | 'error', message: string, details: Record<string, unknown>): void => {
+  debug.add(level, 'api.token', message, details);
+};
+app.use('/api', createTokenGate({
+  tokens: tokenStore,
+  limiter: new FailureLimiter(20, 10 * 60_000),
+  getDevices: () => store.get().devices,
+  run: (id, action) => runDeviceCommand(id, action, 'token'),
+  audit: tokenAudit,
+}));
+
 app.use('/api', auth.middleware);
+app.use('/api', createTokenAdminRouter(tokenStore, () => store.get().devices, tokenAudit));
 
 app.get('/api/update/status', async (_req, res) => {
   try { res.json(await updaterRequest('/status')); }

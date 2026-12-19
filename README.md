@@ -11,6 +11,8 @@ QNAP NASを **SwitchBotのローカルBluetoothゲートウェイ**にし、Web 
 
 ## 主な機能
 
+**0.3.35（APIの鍵）:** 機器と操作を絞った、取り消せるBearer鍵を管理ページから作れます（forceOffは許可不可）。別の機械から `curl -X POST -H "Authorization: Bearer hh_..." http://QNAP-IP:8787/api/devices/<ID>/power` のように使います。詳細は [WEB-UI.md](docs/WEB-UI.md)。
+
 **0.3.23（M5GO広告受信修正）:** ESPHomeのRAW広告に対応し、API接続できてもBLE広告が届かない不具合を修正しました。HBF-228Tだけの経路切替・USBへの切り戻しと、既存SelfCareのUnixソケットを維持します。初期経路はUSBです。**実機の自動保存は未検証**です。[設定手順](docs/M5GO-BLE-PROXY.md) / [受入記録](docs/M5GO-ACCEPTANCE.md)。
 
 **0.3.20（M5GOファームウェア検証）:** ESPHome 2026.9.1、暗号化OTA、接続1枠と診断センサーを追加。専用CIはダミー資格情報で実ビルドし、バイナリを公開しません。遠隔履歴同期は後続実装、実機同期は未検証です。
@@ -625,6 +627,7 @@ SecretsはDocker imageへ埋め込みません。`.dockerignore`でも`secrets/`
 - Matterbridge → HomeHub内部API: ランダム`homehub_internal_token`
 - SwitchBot Token / Secret: Docker secretから読み込み、Web APIへ値を返さない
 - Bot BLE password: secret JSONから読み込み、Web APIへ値を返さない
+- APIの鍵（`hh_...`）: 機器・操作を絞った取り消せる鍵。SHA-256のみ保存、forceOff・設定系は不可。管理者cookieとは別経路で、cookieの動作は変えない
 - Webデバッグ: HomeHubログイン後のみ閲覧可能。secret本体は記録しない
 
 ## License
